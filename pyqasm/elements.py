@@ -115,7 +115,7 @@ class Qasm3Module:
         self._unrolled_ast = Program(statements=[Include("stdgates.inc")], version="3")
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
         """Returns the name of the module."""
         return self._name
 

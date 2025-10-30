@@ -1043,9 +1043,7 @@ class BasicQasmVisitor:
 
         return statements
 
-    def _evaluate_array_initialization(
-        self, array_literal: qasm3_ast.ArrayLiteral, dimensions: list[int], base_type: Any
-    ) -> np.ndarray:
+    def _evaluate_array_initialization(self, array_literal: qasm3_ast.ArrayLiteral, dimensions: list[int], base_type: Any) -> np.ndarray:
         """Evaluate an array initialization.
 
         Args:
@@ -1056,16 +1054,55 @@ class BasicQasmVisitor:
         Returns:
             np.ndarray: The evaluated array initialization.
         """
-        init_values = []
-        for value in array_literal.values:
-            if isinstance(value, qasm3_ast.ArrayLiteral):
-                nested_array = self._evaluate_array_initialization(value, dimensions[1:], base_type)
-                init_values.append(nested_array)
+        def _evaluate_recursive(literal: qasm3_ast.ArrayLiteral, expected_dims: list[int], depth: int = 0) -> np.ndarray:
+            if depth >= len(expected_dims):
+                raise_qasm3_error(
+                    f"Array literal has more dimensions than expected {len(expected_dims)}",
+                    span=literal.span
+                )
+        
+            expected_size = expected_dims[depth]
+            actual_size = len(literal.values)
+        
+            if actual_size != expected_size:
+                raise_qasm3_error(
+                    f"Array literal size {actual_size} does not match expected size {expected_size} at dimension {depth}",
+                    span=literal.span
+                )
+        
+            if depth == len(expected_dims) - 1:
+                # Base case: evaluate leaf values
+                result = []
+                for value in literal.values:
+                    if isinstance(value, qasm3_ast.ArrayLiteral):
+                        raise_qasm3_error(
+                            f"Unexpected nested array literal at final dimension",
+                            span=value.span
+                        )
+                    evaluated_value, _ = Qasm3ExprEvaluator.evaluate_expression(value)
+                    result.append(evaluated_value)
+                return np.array(result)
             else:
-                eval_value = Qasm3ExprEvaluator.evaluate_expression(value)[0]
-                init_values.append(eval_value)
-
-        return np.array(init_values, dtype=ARRAY_TYPE_MAP[base_type.__class__])
+                # Recursive case: process nested arrays
+                result = []
+                for value in literal.values:
+                    if not isinstance(value, qasm3_ast.ArrayLiteral):
+                        raise_qasm3_error(
+                            f"Expected array literal at dimension {depth}, got {type(value)}",
+                            span=literal.span
+                        )
+                    nested_result = _evaluate_recursive(value, expected_dims, depth + 1)
+                    result.append(nested_result)
+                return np.array(result)
+    
+        if not dimensions:
+            # Scalar case - should not happen with ArrayLiteral
+            raise_qasm3_error(
+                "Array literal provided for scalar variable",
+                span=array_literal.span
+            )
+    
+        return _evaluate_recursive(array_literal, dimensions)
 
     def _visit_branching_statement(
         self, statement: qasm3_ast.BranchingStatement

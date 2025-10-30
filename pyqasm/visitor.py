@@ -674,7 +674,6 @@ class BasicQasmVisitor:
             gate_definition_ops.reverse()
 
         self._push_context(Context.GATE)
-        result = []
         for gate_op in gate_definition_ops:
             if isinstance(gate_op, qasm3_ast.QuantumGate):
                 # necessary to avoid modifying the original gate definition

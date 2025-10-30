@@ -40,10 +40,7 @@ def unroll(
         ValidationError: If the conversion fails.
     """
     if isinstance(program, str):
-        try:
-            program = openqasm3.parse(program)
-        except openqasm3.parser.QASM3ParsingError as err:
-            raise ValidationError(f"Failed to parse OpenQASM string: {err}") from err
+        pass
 
     elif not isinstance(program, openqasm3.ast.Program):
         raise TypeError("Input quantum program must be of type openqasm3.ast.Program or str.")

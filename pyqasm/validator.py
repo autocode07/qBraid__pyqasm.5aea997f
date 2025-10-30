@@ -140,9 +140,9 @@ class Qasm3Validator:
             base_size = variable.base_size
 
             if base_size == 32:
-                left, right = -1.0 * (LIMITS_MAP["float_32"]), (LIMITS_MAP["float_32"])
-            else:
                 left, right = -1.0 * (LIMITS_MAP["float_64"]), (LIMITS_MAP["float_64"])
+            else:
+                left, right = -1.0 * (LIMITS_MAP["float_32"]), (LIMITS_MAP["float_32"])
 
             if type_casted_value < left or type_casted_value > right:
                 raise_qasm3_error(
@@ -150,11 +150,11 @@ class Qasm3Validator:
                     f"base size {base_size}",
                 )
         elif type_to_match == bool:
-            pass
-        else:
             raise_qasm3_error(
                 f"Invalid type {type_to_match} for variable {variable.name}", TypeError
             )
+        else:
+            pass
 
         return type_casted_value
 

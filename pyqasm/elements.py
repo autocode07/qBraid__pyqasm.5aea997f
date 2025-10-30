@@ -177,6 +177,7 @@ class Qasm3Module:
     def unrolled_ast(self, value: Program):
         """Setter for the unrolled AST"""
         self._unrolled_ast = value
+        self._unrolled_qasm = ""  # Reset cached string representation
 
     def unrolled_qasm_as_list(self):
         """Returns the unrolled qasm as a list of lines"""

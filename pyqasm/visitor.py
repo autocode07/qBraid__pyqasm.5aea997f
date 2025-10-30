@@ -234,7 +234,7 @@ class BasicQasmVisitor:
     def _in_global_scope(self) -> bool:
         return len(self._scope) == 1 and self._get_curr_context() == Context.GLOBAL
 
-    def _in_function_scope(self) -> bool:
+    def _in_function_scope(self) ->bool:
         return len(self._scope) > 1 and self._get_curr_context() == Context.FUNCTION
 
     def _in_gate_scope(self) -> bool:

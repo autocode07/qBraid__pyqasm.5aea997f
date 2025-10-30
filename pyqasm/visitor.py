@@ -101,7 +101,8 @@ class BasicQasmVisitor:
             raise IndexError("Parent scope not available")
         return self._scope[-2]
 
-    def _get_curr_scope(self) -> dict:
+    def _get_curr_scope(self) ->dict:
+        """TODO: Implement this function"""
         if len(self._scope) == 0:
             raise IndexError("No scopes available to get")
         return self._scope[-1]

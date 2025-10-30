@@ -309,9 +309,6 @@ class BasicQasmVisitor:
         Returns:
             bool: Whether the name is in scope.
         """
-        for scope_level in range(0, self._curr_scope + 1):
-            if name in self._label_scope_level[scope_level]:
-                return
         raise_qasm3_error(
             f"Variable {name} not in scope for operation {operation}", span=operation.span
         )

@@ -51,24 +51,41 @@ class BasicQasmVisitor:
         record_output (bool): If True, output of the circuit will be recorded. Defaults to True.
     """
 
-    def __init__(self, module: Qasm3Module, check_only: bool = False):
-        self._module: Qasm3Module = module
-        self._scope: deque = deque([{}])
-        self._context: deque = deque([Context.GLOBAL])
-        self._qubit_labels: dict[str, int] = {}
-        self._clbit_labels: dict[str, int] = {}
-        self._alias_qubit_labels: dict[tuple[str, int], tuple[str, int]] = {}
-        self._global_qreg_size_map: dict[str, int] = {}
-        self._global_alias_size_map: dict[str, int] = {}
-        self._function_qreg_size_map: deque = deque([])  # for nested functions
-        self._function_qreg_transform_map: deque = deque([])  # for nested functions
-        self._global_creg_size_map: dict[str, int] = {}
-        self._custom_gates: dict[str, qasm3_ast.QuantumGateDefinition] = {}
-        self._subroutine_defns: dict[str, qasm3_ast.SubroutineDefinition] = {}
-        self._check_only: bool = check_only
-        self._curr_scope: int = 0
-        self._label_scope_level: dict[int, set] = {self._curr_scope: set()}
-
+    def __init__(self, module: Qasm3Module, check_only: bool=False):
+        """Initialize the BasicQasmVisitor.
+    
+        Args:
+            module (Qasm3Module): The QASM3 module to visit.
+            check_only (bool): If True, only perform validation without execution. Defaults to False.
+        """
+        self._module = module
+        self._check_only = check_only
+    
+        # Initialize scope and context stacks
+        self._scope = [{}]  # Stack of scopes, starting with global scope
+        self._context = [Context.GLOBAL]  # Stack of contexts, starting with global context
+    
+        # Initialize tracking variables
+        self._curr_scope = 0
+        self._label_scope_level = {0: set()}
+    
+        # Initialize register and label maps
+        self._qubit_labels = {}
+        self._clbit_labels = {}
+        self._global_qreg_size_map = {}
+        self._global_creg_size_map = {}
+        self._global_alias_size_map = {}
+        self._alias_qubit_labels = {}
+    
+        # Initialize function-related maps
+        self._function_qreg_size_map = []
+        self._function_qreg_transform_map = []
+    
+        # Initialize gate and subroutine definitions
+        self._custom_gates = {}
+        self._subroutine_defns = {}
+    
+        # Initialize utilities
         self._init_utilities()
 
     def _init_utilities(self):

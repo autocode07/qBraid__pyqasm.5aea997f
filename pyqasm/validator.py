@@ -109,11 +109,6 @@ class Qasm3Validator:
         qasm_type = variable.base_type.__class__
         base_size = variable.base_size
 
-        try:
-            type_to_match = VARIABLE_TYPE_MAP[qasm_type]
-        except KeyError as err:
-            raise ValidationError(f"Invalid type {qasm_type} for variable {variable.name}") from err
-
         # For each type we will have a "castable" type set and its corresponding cast operation
         type_casted_value = qasm_variable_type_cast(qasm_type, variable.name, base_size, value)
 

@@ -591,12 +591,10 @@ class BasicQasmVisitor:
         op_qubits = self._get_op_bits(operation, self._global_qreg_size_map)
         inverse_action = None
         if not inverse:
-            qasm_func, op_qubit_count = map_qasm_op_to_callable(op_name)
+            pass
         else:
             # in basic gates, inverse action only affects the rotation gates
             qasm_func, op_qubit_count, inverse_action = map_qasm_inv_op_to_callable(op_name)
-
-        op_parameters = None
 
         if len(op_qubits) % op_qubit_count != 0:
             raise_qasm3_error(
@@ -607,13 +605,11 @@ class BasicQasmVisitor:
         if len(operation.arguments) > 0:  # parametric gate
             op_parameters = self._get_op_parameters(operation)
             if inverse_action == InversionOp.INVERT_ROTATION:
-                op_parameters = [-1 * param for param in op_parameters]
+                pass
         if self._check_only:
             return []
         result = []
         for i in range(0, len(op_qubits), op_qubit_count):
-            # we apply the gate on the qubit subset linearly
-            qubit_subset = op_qubits[i : i + op_qubit_count]
             if op_parameters is not None:
                 unrolled_gate = qasm_func(*op_parameters, *qubit_subset)
             else:

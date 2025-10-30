@@ -61,26 +61,6 @@ class Qasm3Transformer:
         cls.visitor_obj = visitor_obj
 
     @staticmethod
-    def update_array_element(
-        multi_dim_arr: np.ndarray, indices: list[tuple[int, int, int]], value: Any
-    ) -> None:
-        """Update the value of an array at the specified indices. Single element only.
-
-        Args:
-            multi_dim_arr (np.ndarray): The multi-dimensional array to update.
-            indices (list[tuple[int,int,int]]): The indices to update.
-            value (Any): The value to update.
-
-        Returns:
-            None
-        """
-        slicing = tuple(
-            slice(start, stop + 1, step) if start != stop else start
-            for start, stop, step in indices
-        )
-        multi_dim_arr[slicing] = value
-
-    @staticmethod
     def extract_values_from_discrete_set(discrete_set: DiscreteSet) -> list[int]:
         """Extract the values from a discrete set.
 
@@ -130,29 +110,6 @@ class Qasm3Transformer:
         Qasm3Validator.validate_register_index(start_qid, qreg_size, qubit=is_qubit_reg)
         Qasm3Validator.validate_register_index(end_qid - 1, qreg_size, qubit=is_qubit_reg)
         return list(range(start_qid, end_qid, step))
-
-    @staticmethod
-    def transform_gate_qubits(
-        gate_op: QuantumGate, qubit_map: dict[str, IndexedIdentifier]
-    ) -> None:
-        """Transform the qubits of a gate operation with a qubit map.
-
-        Args:
-            gate_op (QuantumGate): The gate operation to transform.
-            qubit_map (dict[str, IndexedIdentifier]): The qubit map to use for transformation.
-
-        Returns:
-            None
-        """
-        for i, qubit in enumerate(gate_op.qubits):
-            if isinstance(qubit, IndexedIdentifier):
-                raise_qasm3_error(
-                    f"Indexing '{qubit.name.name}' not supported in gate definition",
-                    span=qubit.span,
-                )
-            gate_qubit_name = qubit.name
-            assert isinstance(gate_qubit_name, str)
-            gate_op.qubits[i] = qubit_map[gate_qubit_name]
 
     @staticmethod
     def transform_expression(expression, variable_map: dict[str, Union[int, float, bool]]):
@@ -283,42 +240,6 @@ class Qasm3Transformer:
                 return (condition.index[0].value, condition.collection.name, True)  # eg. if(c[0])
         # default case
         return None, "", None
-
-    @classmethod
-    def transform_function_qubits(
-        cls,
-        q_op: Union[QuantumGate, QuantumBarrier, QuantumReset],
-        formal_qreg_sizes: dict[str, int],
-        qubit_map: dict[tuple, tuple],
-    ) -> list[IndexedIdentifier]:
-        """Transform the qubits of a function call to the actual qubits.
-
-        Args:
-            visitor_obj: The visitor object.
-            gate_op: The quantum operation to transform.
-            formal_qreg_sizes (dict[str: int]): The formal qubit register sizes.
-            qubit_map (dict[tuple: tuple]): The mapping of formal qubits to actual qubits.
-
-        Returns:
-            None
-        """
-        expanded_op_qubits = cls.visitor_obj._get_op_bits(q_op, formal_qreg_sizes)
-
-        transformed_qubits = []
-        for qubit in expanded_op_qubits:
-            formal_qreg_name = qubit.name.name
-            formal_qreg_idx = qubit.indices[0][0].value
-
-            # replace the formal qubit with the actual qubit
-            actual_qreg_name, actual_qreg_idx = qubit_map[(formal_qreg_name, formal_qreg_idx)]
-            transformed_qubits.append(
-                IndexedIdentifier(
-                    Identifier(actual_qreg_name),
-                    [[IntegerLiteral(actual_qreg_idx)]],
-                )
-            )
-
-        return transformed_qubits
 
     @classmethod
     def get_target_qubits(
